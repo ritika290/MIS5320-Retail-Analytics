@@ -1,0 +1,6 @@
+Page,Baseline file,Final file,Baseline visuals,Final visuals,Baseline sum ms,Final sum ms,Reduction percent
+Executive Overview,PowerBIPerformanceData.json,Executive Performance.json,13,9,10208,5501,46.11
+Inventory Analysis,Inventory Sales.json,Inventory Analysis.json,13,10,5730,4065,29.06
+Demand Forecasting,Demand Forecasting.json,Forecasting.json,10,7,8137,3254,60.01
+Forecast Evaluation,Forecast Evaluation.json,Evaluation.json,6,4,3750,1069,71.49
+Sales Analysis,Not paired,Not paired,13,10,,,
