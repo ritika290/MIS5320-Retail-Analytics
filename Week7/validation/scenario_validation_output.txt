@@ -1,0 +1,25 @@
+Scenario-based numerical verification (source CSVs)
+T1 total: revenue $14,444,572.35; profit $4,014,029.00; margin 27.79%
+T2 Toys revenue: $5,093,241.00
+T3 top product: Lego Bricks; revenue $2,388,882.63; profit $298,685.00; margin 12.50%
+T4 Monterrey: stock 2,227; out of stock 7; low stock 23
+T5 four same-weekday observations: 2023-09-30: 2,567, 2023-09-23: 2,494, 2023-09-16: 2,714, 2023-09-09: 2,470
+T5 forecast: 2,561.25; displayed 2,561
+T6 Seven-day average: MAE 594.00; MAPE 35.86%; RMSE 654.26
+T6 Same day last week: MAE 183.07; MAPE 10.95%; RMSE 220.71
+T6 Same weekday, four-week average: MAE 157.39; MAPE 9.64%; RMSE 206.53
+R1 top product vs chain margin: 12.50% vs 27.79%
+R2 Monterrey positive-stock pairs with <7 days cover: 33
+R2 Monterrey low-stock pairs also under 7 days: 17
+R2 Playfoam Maven Toys Monterrey 1: 2 stock; 1.5 cover days; Low stock
+R2 Playfoam Maven Toys Monterrey 2: 0 stock; 0.0 cover days; Out of stock
+R2 Playfoam Maven Toys Monterrey 3: 5 stock; 2.0 cover days; Low stock
+R2 Playfoam Maven Toys Monterrey 4: 4 stock; 0.8 cover days; Low stock
+R3 forecast scope: next seven days computed from chain-wide daily totals, not the city/category filters.
+R3 2023-10-01 Sunday: 1,093.50 units; displayed 1,094
+R3 2023-10-02 Monday: 1,170.25 units; displayed 1,170
+R3 2023-10-03 Tuesday: 1,178.25 units; displayed 1,178
+R3 2023-10-04 Wednesday: 1,285.75 units; displayed 1,286
+R3 2023-10-05 Thursday: 1,883.50 units; displayed 1,884
+R3 2023-10-06 Friday: 2,539.75 units; displayed 2,540
+R3 2023-10-07 Saturday: 2,561.25 units; displayed 2,561
