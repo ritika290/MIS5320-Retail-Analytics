@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "ffc9a256ed511e412285",
+  "position": {
+    "x": 0,
+    "y": 610,
+    "z": 5,
+    "height": 465,
+    "width": 1919.763779527559,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "Date"
+                }
+              },
+              "queryRef": "Daily_Forecast.Date",
+              "nativeQueryRef": "Date",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Daily_Forecast"
+                        }
+                      },
+                      "Property": "Absolute_Error"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Daily_Forecast.Absolute_Error)",
+              "nativeQueryRef": "Sum of Absolute_Error",
+              "displayName": "7-day average error"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Daily_Forecast"
+                        }
+                      },
+                      "Property": "Weekday_Absolute_Error"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Daily_Forecast.Weekday_Absolute_Error)",
+              "nativeQueryRef": "Sum of Weekday_Absolute_Error",
+              "displayName": "Same weekday error"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Daily_Forecast"
+                  }
+                },
+                "Property": "Date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Daily Absolute Error: All Days'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

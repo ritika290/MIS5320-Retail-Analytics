@@ -1,0 +1,36 @@
+1. DATA QUALITY
+  sales: rows 829,262, missing 0, duplicate keys 0
+  products: rows 35, missing 0, duplicate keys 0
+  stores: rows 50, missing 0, duplicate keys 0
+  inventory: rows 1,593, missing 0, duplicate keys 0
+  calendar: rows 638, missing 0, duplicate keys 0
+  sales orphans: product 0, store 0
+  inventory orphans: product 0, store 0
+  sales dates missing from calendar: 0
+
+2. KPI VALUES: revenue | profit | margin | units | records | stock | out | low | under 7 days
+  01 All	14444572.35 | 4014029.00 | 0.2779 | 1090565 | 829262 | 29742 | 77 | 276 | 287
+  02 Toys	5093241.00 | 1079527.00 | 0.2120 | 267200 | 221227 | 7553 | 33 | 75 | 82
+  03 Electronics	2246771.25 | 1001437.00 | 0.4457 | 134075 | 99025 | 2418 | 4 | 24 | 26
+  04 Guadalajara	1322099.46 | 368930.00 | 0.2790 | 96454 | 74380 | 2331 | 5 | 22 | 28
+  05 Monterrey	1261845.70 | 346729.00 | 0.2748 | 93730 | 69323 | 2227 | 7 | 23 | 33
+  06 Airport	1289722.58 | 378049.00 | 0.2931 | 96442 | 68457 | 2058 | 2 | 13 | 22
+  07 Toys+Guadalajara	487056.84 | 109401.00 | 0.2246 | 27016 | 22301 | 622 | 3 | 8 | 9
+  08 Year 2022	7482498.08 | 2189787.00 | 0.2927 | 549492 | 420845 | 29742 | 77 | 276 | 287
+  09 Year 2023	6962074.27 | 1824242.00 | 0.2620 | 541073 | 408417 | 29742 | 77 | 276 | 287
+  10 Dec 2022	877203.69 | 246078.00 | 0.2805 | 66031 | 48380 | 29742 | 77 | 276 | 287
+
+3. FORECAST METHODS
+  Selection (580 days) 7-day average: MAE 438.13, MAPE 26.26%, RMSE 546.01
+  Selection (580 days) Same day last week: MAE 288.41, MAPE 17.02%, RMSE 437.77
+  Selection (580 days) Same weekday, 4-week average: MAE 237.12, MAPE 13.95%, RMSE 352.68
+  Hold-out (30 days) 7-day average: MAE 594.00, MAPE 35.86%, RMSE 654.26
+  Hold-out (30 days) Same day last week: MAE 183.07, MAPE 10.95%, RMSE 220.71
+  Hold-out (30 days) Same weekday, 4-week average: MAE 157.39, MAPE 9.64%, RMSE 206.53
+  All days (n=631) 7-day average: MAE 442.29, MAPE 26.82%, RMSE 547.24
+
+4. STOCK COVER
+  units per day, last 30 days 1738.40; cover 17.11 days
+  product-store pairs sold in last 30 days with no stock record: 5
+  out-of-stock records with sales in last 30 days: 77 of 77
+  under 7 days of cover with more than 5 units: 159

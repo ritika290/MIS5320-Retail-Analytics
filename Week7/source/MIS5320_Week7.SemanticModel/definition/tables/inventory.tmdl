@@ -1,0 +1,105 @@
+table inventory
+	lineageTag: a7907007-c62a-480f-b2e1-260a65122a12
+
+	/// Stock on hand in the single inventory snapshot. Not affected by date filters.
+	measure 'Total Stock' = SUM(inventory[Stock_On_Hand])
+		formatString: #,0
+		lineageTag: 909fbcc6-30e1-5f19-8cd5-691a2d1bf60b
+
+	/// Stock on hand valued at product cost.
+	measure 'Inventory Value' = SUMX(inventory, inventory[Stock_On_Hand] * RELATED(products[Product_Cost]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 43a526ef-68ea-5274-9ab6-b3e983ffe66b
+
+	/// Product-store records with zero stock.
+	measure 'Out of Stock Items' =
+			CALCULATE(
+			    COUNTROWS(inventory),
+			    inventory[Stock_On_Hand] = 0
+			)
+		formatString: #,0
+		lineageTag: d5447eda-c436-5fea-a73f-cc05793b6588
+
+	/// Product-store records with 1 to 5 units in stock.
+	measure 'Low Stock Items' =
+			CALCULATE(
+			    COUNTROWS(inventory),
+			    inventory[Stock_On_Hand] > 0,
+			    inventory[Stock_On_Hand] <= 5
+			)
+		formatString: #,0
+		lineageTag: 8b4e9ae9-ca7e-525c-9dcc-37eaa15d2c1c
+
+	/// Stock on hand divided by average daily units over the last 30 days. Blank when there were no recent sales.
+	measure 'Stock Cover Days' = DIVIDE([Total Stock], [Avg Daily Units 30D])
+		formatString: #,0.0
+		lineageTag: fae4ed47-d074-5384-bcea-18eeb792201d
+
+	/// Product-store records in stock but with less than 7 days of cover.
+	measure 'Under 7 Days Cover' =
+			VAR Pairs = SUMMARIZE(inventory, stores[Store_ID], products[Product_ID])
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            Pairs,
+			            [Total Stock] > 0
+			                && NOT ISBLANK([Stock Cover Days])
+			                && [Stock Cover Days] < 7
+			        )
+			    )
+		formatString: #,0
+		lineageTag: 759c8753-1d24-5441-b914-49ed7018c690
+
+	/// Text status for one product in one store, so the warning does not depend on colour.
+	measure 'Stock Status' =
+			IF(
+			    HASONEVALUE(products[Product_Name]) && HASONEVALUE(stores[Store_Name]) && NOT ISBLANK([Total Stock]),
+			    SWITCH(
+			        TRUE(),
+			        [Total Stock] = 0, "Out of stock",
+			        [Total Stock] <= 5, "Low stock",
+			        NOT ISBLANK([Stock Cover Days]) && [Stock Cover Days] < 7, "Under 7 days",
+			        "OK"
+			    )
+			)
+		lineageTag: 37e523cb-5f42-52a6-bb71-1ad3f3fe9202
+
+	column Store_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: f0cea7a6-a012-4947-9ef0-695db3a41cab
+		summarizeBy: none
+		sourceColumn: Store_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: bc62ee85-f9a8-4ea0-b40c-f0361b3876d3
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stock_On_Hand
+		dataType: int64
+		formatString: 0
+		lineageTag: 2692063a-0ebf-4fbb-a6df-1c74358b426b
+		summarizeBy: sum
+		sourceColumn: Stock_On_Hand
+
+		annotation SummarizationSetBy = Automatic
+
+	partition inventory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "inventory.csv"),[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Store_ID", Int64.Type}, {"Product_ID", Int64.Type}, {"Stock_On_Hand", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
