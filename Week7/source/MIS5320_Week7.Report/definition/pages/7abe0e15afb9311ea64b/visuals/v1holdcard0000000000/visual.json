@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "v1holdcard0000000000",
+  "position": {
+    "x": 960,
+    "y": 53.1,
+    "z": 2,
+    "height": 151,
+    "width": 960,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "Hold-out MAPE 7-Day"
+                }
+              },
+              "queryRef": "Daily_Forecast.Hold-out MAPE 7-Day",
+              "nativeQueryRef": "Hold-out MAPE 7-Day"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "Hold-out MAPE Weekday"
+                }
+              },
+              "queryRef": "Daily_Forecast.Hold-out MAPE Weekday",
+              "nativeQueryRef": "Hold-out MAPE Weekday"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "Hold-out MAE 7-Day"
+                }
+              },
+              "queryRef": "Daily_Forecast.Hold-out MAE 7-Day",
+              "nativeQueryRef": "Hold-out MAE 7-Day"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "Hold-out MAE Weekday"
+                }
+              },
+              "queryRef": "Daily_Forecast.Hold-out MAE Weekday",
+              "nativeQueryRef": "Hold-out MAE Weekday"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

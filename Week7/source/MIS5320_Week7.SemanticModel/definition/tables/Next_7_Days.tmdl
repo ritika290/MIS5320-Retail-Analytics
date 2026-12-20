@@ -1,0 +1,51 @@
+table Next_7_Days
+	lineageTag: c5582e3f-09b0-558b-9024-8be6dc653a24
+
+	column Forecast_Date
+		formatString: d mmm yyyy
+		lineageTag: 39d366d0-0857-5171-b20f-2ec9fcfff679
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Forecast_Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		lineageTag: d95b7cda-6781-50a9-a2ec-a98311943f72
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast_Units
+		formatString: #,0
+		lineageTag: 7adef32a-d2df-56a6-9a71-042bff167047
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Forecast_Units]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Next_7_Days = calculated
+		mode: import
+		source =
+				VAR LastDay = MAX(Daily_Forecast[Date])
+				VAR DayList =
+				    SELECTCOLUMNS(GENERATESERIES(1, 7), "Forecast_Date", LastDay + [Value])
+				RETURN
+				    ADDCOLUMNS(
+				        DayList,
+				        "Weekday", FORMAT([Forecast_Date], "dddd"),
+				        "Forecast_Units",
+				            VAR d = [Forecast_Date]
+				            RETURN
+				                AVERAGEX(
+				                    FILTER(
+				                        Daily_Forecast,
+				                        Daily_Forecast[Date] IN {d - 7, d - 14, d - 21, d - 28}
+				                    ),
+				                    Daily_Forecast[Actual_Units]
+				                )
+				    )
+

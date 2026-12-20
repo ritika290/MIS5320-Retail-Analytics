@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "17400c4488d51acf2728",
+  "position": {
+    "x": 0,
+    "y": 53.1496062992126,
+    "z": 1,
+    "height": 150.94488188976376,
+    "width": 950,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "MAE"
+                }
+              },
+              "queryRef": "Daily_Forecast.MAE",
+              "nativeQueryRef": "MAE",
+              "displayName": "MAE 7-Day (all days)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "MAPE"
+                }
+              },
+              "queryRef": "Daily_Forecast.MAPE",
+              "nativeQueryRef": "MAPE",
+              "displayName": "MAPE 7-Day (all days)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily_Forecast"
+                    }
+                  },
+                  "Property": "RMSE"
+                }
+              },
+              "queryRef": "Daily_Forecast.RMSE",
+              "nativeQueryRef": "RMSE",
+              "displayName": "RMSE 7-Day (all days)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Daily_Forecast"
+                  }
+                },
+                "Property": "MAE"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Daily_Forecast.MAE"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

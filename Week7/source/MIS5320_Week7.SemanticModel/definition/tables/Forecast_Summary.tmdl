@@ -1,0 +1,111 @@
+table Forecast_Summary
+	lineageTag: f51e6a8e-ec99-55dd-968f-61bcef571601
+
+	column Order
+		formatString: 0
+		lineageTag: 66f4ed5e-c30d-5750-aa3b-1149a33e654f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period
+		lineageTag: f8ca5a7d-1473-57e3-83c5-0299d7c25140
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Period]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Method
+		lineageTag: 75ab2b85-3e37-5312-97c3-c1f7f6dd4c1d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Method]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Days
+		formatString: 0
+		lineageTag: 1e178593-debf-5ef6-90d1-54e7d27e99d1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAE
+		formatString: #,0.00
+		lineageTag: b72d5cf1-c88f-567b-bc7c-13d56acab0ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MAE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAPE
+		formatString: 0.00%
+		lineageTag: f39fe7ef-2e50-5d29-9e0d-fc70eea9c791
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MAPE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RMSE
+		formatString: #,0.00
+		lineageTag: a4e29477-17cc-5cd8-a890-9acd6cc727d9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RMSE]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast_Summary = calculated
+		mode: import
+		source =
+				VAR LastDay = MAX(Daily_Forecast[Date])
+				VAR FirstDay = MIN(Daily_Forecast[Date])
+				VAR Sel = FILTER(Daily_Forecast, Daily_Forecast[Date] >= FirstDay + 28 && Daily_Forecast[Date] <= LastDay - 30)
+				VAR Hold = FILTER(Daily_Forecast, Daily_Forecast[Date] > LastDay - 30)
+				RETURN
+				    UNION(
+				        ROW(
+				            "Order", 1, "Period", "Selection", "Method", "7-day average", "Days", COUNTROWS(Sel),
+				            "MAE", AVERAGEX(Sel, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast])),
+				            "MAPE", AVERAGEX(Sel, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Sel, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast], 2)))
+				        ),
+				        ROW(
+				            "Order", 2, "Period", "Selection", "Method", "Same day last week", "Days", COUNTROWS(Sel),
+				            "MAE", AVERAGEX(Sel, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast])),
+				            "MAPE", AVERAGEX(Sel, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Sel, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast], 2)))
+				        ),
+				        ROW(
+				            "Order", 3, "Period", "Selection", "Method", "Same weekday, 4-week average", "Days", COUNTROWS(Sel),
+				            "MAE", AVERAGEX(Sel, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast])),
+				            "MAPE", AVERAGEX(Sel, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Sel, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast], 2)))
+				        ),
+				        ROW(
+				            "Order", 4, "Period", "Hold-out", "Method", "7-day average", "Days", COUNTROWS(Hold),
+				            "MAE", AVERAGEX(Hold, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast])),
+				            "MAPE", AVERAGEX(Hold, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Hold, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast], 2)))
+				        ),
+				        ROW(
+				            "Order", 5, "Period", "Hold-out", "Method", "Same day last week", "Days", COUNTROWS(Hold),
+				            "MAE", AVERAGEX(Hold, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast])),
+				            "MAPE", AVERAGEX(Hold, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Hold, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Last_Week_Forecast], 2)))
+				        ),
+				        ROW(
+				            "Order", 6, "Period", "Hold-out", "Method", "Same weekday, 4-week average", "Days", COUNTROWS(Hold),
+				            "MAE", AVERAGEX(Hold, ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast])),
+				            "MAPE", AVERAGEX(Hold, DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast]), Daily_Forecast[Actual_Units])),
+				            "RMSE", SQRT(AVERAGEX(Hold, POWER(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast], 2)))
+				        )
+				    )
+

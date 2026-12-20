@@ -1,0 +1,59 @@
+table products
+	lineageTag: ba0d5412-fb0a-4f5f-9be1-edc4e29fa938
+
+	column Product_ID
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 4f559f9a-c34b-455b-8bf4-2ec67acb29ff
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: db72db43-7764-4d13-a2da-2e4fa23b4274
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Category
+		dataType: string
+		lineageTag: 3535f7da-6fdd-4298-b060-ad9310f3045a
+		summarizeBy: none
+		sourceColumn: Product_Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Cost
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 48cbd284-533c-4c06-bdfe-3ac1b7670e31
+		summarizeBy: sum
+		sourceColumn: Product_Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Price
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 5ad4f719-9111-4f37-a8aa-f58609d449a0
+		summarizeBy: sum
+		sourceColumn: Product_Price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "products.csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Product_ID", Int64.Type}, {"Product_Name", type text}, {"Product_Category", type text}, {"Product_Cost", Currency.Type}, {"Product_Price", Currency.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

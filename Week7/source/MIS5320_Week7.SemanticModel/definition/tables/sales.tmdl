@@ -1,0 +1,123 @@
+table sales
+	lineageTag: c2ea42cf-2193-43ef-b3c2-05e42de482ec
+
+	/// Units sold multiplied by the list price in the products table.
+	measure 'Total Revenue' = SUMX(sales, sales[Units] * RELATED(products[Product_Price]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: df2ef7f4-555a-582b-8171-1fe5716332f5
+
+	/// Units sold multiplied by product cost.
+	measure 'Total Cost' = SUMX(sales, sales[Units] * RELATED(products[Product_Cost]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 86917fa2-716a-566d-83c6-5e5b47941996
+
+	/// Gross product profit: revenue less product cost. Excludes rent, wages and other costs.
+	measure 'Total Profit' = [Total Revenue] - [Total Cost]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 74356de3-bb81-5e7a-8e71-2922bb1cf54a
+
+	/// Total Profit divided by Total Revenue. Returns 0 if revenue is zero.
+	measure 'Profit Margin' = DIVIDE([Total Profit], [Total Revenue], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 019e42c3-2c98-551e-a0ee-928c1ccc2273
+
+	/// Sum of units in the sales table.
+	measure 'Total Units Sold' = SUM(sales[Units])
+		formatString: #,0
+		lineageTag: f3428268-e9ce-5491-90bd-712db90fd82c
+
+	/// Distinct count of Sale_ID.
+	measure 'Total Transactions' = DISTINCTCOUNT(sales[Sale_ID])
+		formatString: #,0
+		lineageTag: ffd9ed2e-cdc8-5bac-abf6-6dc0e5210b96
+
+	measure 'Average Daily Units Sold' =
+			DIVIDE(
+			    [Total Units Sold],
+			    DISTINCTCOUNT('calendar'[Date]),
+			    0
+			)
+		formatString: #,0.00
+		lineageTag: ae137f6c-fcb0-59c7-b53f-5ef2c1350b00
+
+	measure 'Average Daily Revenue' =
+			DIVIDE(
+			    [Total Revenue],
+			    DISTINCTCOUNT('calendar'[Date]),
+			    0
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b667cce9-b63c-5590-a579-c0e5a19d2b52
+
+	/// Average units sold per day over the last 30 days of sales data.
+	measure 'Avg Daily Units 30D' =
+			VAR EndDate = CALCULATE(MAX(sales[Date]), REMOVEFILTERS())
+			RETURN
+			    DIVIDE(
+			        CALCULATE(
+			            [Total Units Sold],
+			            REMOVEFILTERS('calendar'),
+			            'calendar'[Date] > EndDate - 30
+			        ),
+			        30
+			    )
+		formatString: #,0.00
+		lineageTag: 835b5aef-f9eb-51c7-9e8a-66fd33bcad32
+
+	column Sale_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: f003a93e-762a-42fc-9025-2bfd7fc6ab21
+		summarizeBy: none
+		sourceColumn: Sale_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 07a5a49f-4bf5-458d-a68d-477c763a0229
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Store_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f075dc8-4b92-444e-b3dc-f429a1de1f7f
+		summarizeBy: none
+		sourceColumn: Store_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c7635c5-aaff-4b34-83f0-684aa0c4444b
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Units
+		dataType: int64
+		formatString: 0
+		lineageTag: ef8a3a5c-124b-47ae-a1d3-111a059f5293
+		summarizeBy: sum
+		sourceColumn: Units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sales.csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Sale_ID", Int64.Type}, {"Date", type date}, {"Store_ID", Int64.Type}, {"Product_ID", Int64.Type}, {"Units", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

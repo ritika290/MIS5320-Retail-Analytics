@@ -1,0 +1,6 @@
+/// Example store-level role: shows only Guadalajara stores.
+role 'Guadalajara Manager'
+	modelPermission: read
+
+	tablePermission stores = stores[Store_City] = "Guadalajara"
+

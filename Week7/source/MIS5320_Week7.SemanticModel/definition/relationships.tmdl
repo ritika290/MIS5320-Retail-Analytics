@@ -1,0 +1,20 @@
+relationship d42bc790-423b-537b-a84b-cdd9dbced064
+	fromColumn: inventory.Product_ID
+	toColumn: products.Product_ID
+
+relationship 76dd5d2c-c587-5fff-af2d-e2189a1a73bd
+	fromColumn: sales.Product_ID
+	toColumn: products.Product_ID
+
+relationship 6b587b28-94ae-58cd-85b4-484f6ed2e377
+	fromColumn: inventory.Store_ID
+	toColumn: stores.Store_ID
+
+relationship 7542306f-970c-52b1-a0ad-1b215fb445ce
+	fromColumn: sales.Store_ID
+	toColumn: stores.Store_ID
+
+relationship 2adb6b4c-aaea-5432-8713-4d0a49e817fe
+	fromColumn: sales.Date
+	toColumn: calendar.Date
+

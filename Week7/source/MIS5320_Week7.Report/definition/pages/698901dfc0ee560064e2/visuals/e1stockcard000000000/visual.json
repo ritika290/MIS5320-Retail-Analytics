@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "e1stockcard000000000",
+  "position": {
+    "x": 1200,
+    "y": 44.6,
+    "z": 2,
+    "height": 151,
+    "width": 719,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "inventory"
+                    }
+                  },
+                  "Property": "Total Stock"
+                }
+              },
+              "queryRef": "inventory.Total Stock",
+              "nativeQueryRef": "Total Stock",
+              "displayName": "Total Stock (snapshot)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "inventory"
+                    }
+                  },
+                  "Property": "Out of Stock Items"
+                }
+              },
+              "queryRef": "inventory.Out of Stock Items",
+              "nativeQueryRef": "Out of Stock Items"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "inventory"
+                    }
+                  },
+                  "Property": "Low Stock Items"
+                }
+              },
+              "queryRef": "inventory.Low Stock Items",
+              "nativeQueryRef": "Low Stock Items",
+              "displayName": "Low Stock Items (1-5 units)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

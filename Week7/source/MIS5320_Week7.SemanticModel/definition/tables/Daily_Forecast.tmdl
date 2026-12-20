@@ -1,0 +1,182 @@
+table Daily_Forecast
+	lineageTag: b816a8f4-b9c0-4e4d-b7d9-2feaf7a3dc83
+
+	/// Mean absolute error of the 7-day average, all available days.
+	measure MAE = AVERAGE(Daily_Forecast[Absolute_Error])
+		formatString: #,0.00
+		lineageTag: 07da6ff4-7c27-5cb8-bf61-990473d79b73
+
+	/// Mean absolute percentage error of the 7-day average, all available days.
+	measure MAPE = AVERAGE(Daily_Forecast[Absolute_Percentage_Error])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d3e7f4ef-c308-5587-b897-194bb6471d62
+
+	/// Root mean squared error of the 7-day average, all available days.
+	measure RMSE = SQRT(AVERAGE(Daily_Forecast[Squared_Error]))
+		formatString: #,0.00
+		lineageTag: 0c6d1deb-54b9-55b1-b6ee-a172e24dc849
+
+	/// Mean absolute error on the last 30 days, 7-Day method.
+	measure 'Hold-out MAE 7-Day' = AVERAGEX(FILTER(Daily_Forecast, Daily_Forecast[Period] = "Hold-out"), ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast]))
+		formatString: #,0.00
+		lineageTag: 994a708f-e1ee-5ba9-9908-4dd9291a3dda
+
+	/// Mean absolute percentage error on the last 30 days, 7-Day method.
+	measure 'Hold-out MAPE 7-Day' = AVERAGEX(FILTER(Daily_Forecast, Daily_Forecast[Period] = "Hold-out"), DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Baseline_Forecast]), Daily_Forecast[Actual_Units]))
+		formatString: 0.00%
+		lineageTag: 9bd896f9-5185-50ce-bad8-9d8f35bb1e04
+
+	/// Mean absolute error on the last 30 days, Weekday method.
+	measure 'Hold-out MAE Weekday' = AVERAGEX(FILTER(Daily_Forecast, Daily_Forecast[Period] = "Hold-out"), ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast]))
+		formatString: #,0.00
+		lineageTag: 8e208769-0680-5bfd-ba5b-c4d8eba93548
+
+	/// Mean absolute percentage error on the last 30 days, Weekday method.
+	measure 'Hold-out MAPE Weekday' = AVERAGEX(FILTER(Daily_Forecast, Daily_Forecast[Period] = "Hold-out"), DIVIDE(ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast]), Daily_Forecast[Actual_Units]))
+		formatString: 0.00%
+		lineageTag: 37509e4e-d8ac-53e5-a27a-520a66fc1753
+
+	column Date
+		formatString: d mmm yyyy
+		lineageTag: f4fe5241-1327-5c4f-ae0a-b0f70b61f6b6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: sales[Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual_Units
+		formatString: #,0
+		lineageTag: b79cebaa-7eaa-52c8-88b5-6cccbc0af60e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Actual_Units]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Baseline_Forecast =
+			VAR CurrentDate = Daily_Forecast[Date]
+			VAR PreviousDays =
+			    FILTER(
+			        ALL(Daily_Forecast[Date], Daily_Forecast[Actual_Units]),
+			        Daily_Forecast[Date] >= CurrentDate - 7 &&
+			        Daily_Forecast[Date] < CurrentDate
+			    )
+			RETURN
+			    IF(
+			        COUNTROWS(PreviousDays) = 7,
+			        AVERAGEX(
+			            PreviousDays,
+			            Daily_Forecast[Actual_Units]
+			        ),
+			        BLANK()
+			    )
+		lineageTag: 949faba5-2602-468f-b64b-fb460230231a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Absolute_Error =
+			IF(
+			    ISBLANK(Daily_Forecast[Baseline_Forecast]),
+			    BLANK(),
+			    ABS(
+			        Daily_Forecast[Actual_Units] -
+			        Daily_Forecast[Baseline_Forecast]
+			    )
+			)
+		lineageTag: bff66c63-6140-478c-82e5-7045eed55142
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Absolute_Percentage_Error =
+			IF(
+			    ISBLANK(Daily_Forecast[Baseline_Forecast]),
+			    BLANK(),
+			    DIVIDE(
+			        Daily_Forecast[Absolute_Error],
+			        Daily_Forecast[Actual_Units]
+			    )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fcc9b116-ca37-4631-bdde-0774b67de896
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Squared_Error =
+			IF(
+			    ISBLANK(Daily_Forecast[Baseline_Forecast]),
+			    BLANK(),
+			    POWER(
+			        Daily_Forecast[Absolute_Error],
+			        2
+			    )
+			)
+		lineageTag: 5a3564fe-76e5-4f5f-900a-c4ba5ecf4778
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday_Forecast =
+			VAR CurrentDate = Daily_Forecast[Date]
+			VAR SameWeekdays =
+			    FILTER(
+			        ALL(Daily_Forecast[Date], Daily_Forecast[Actual_Units]),
+			        Daily_Forecast[Date] IN {CurrentDate - 7, CurrentDate - 14, CurrentDate - 21, CurrentDate - 28}
+			    )
+			RETURN
+			    IF(
+			        COUNTROWS(SameWeekdays) = 4,
+			        AVERAGEX(SameWeekdays, Daily_Forecast[Actual_Units]),
+			        BLANK()
+			    )
+		formatString: #,0.00
+		lineageTag: ace694e6-f3db-5e9b-9136-1b98096ef530
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Last_Week_Forecast = LOOKUPVALUE(Daily_Forecast[Actual_Units], Daily_Forecast[Date], Daily_Forecast[Date] - 7)
+		formatString: #,0
+		lineageTag: 1e338764-a359-5470-b751-934c8f3794b0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday_Absolute_Error =
+			IF(
+			    ISBLANK(Daily_Forecast[Weekday_Forecast]),
+			    BLANK(),
+			    ABS(Daily_Forecast[Actual_Units] - Daily_Forecast[Weekday_Forecast])
+			)
+		formatString: #,0.00
+		lineageTag: 4d021901-854d-50a8-b355-d6a0c5074129
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period =
+			IF(
+			    Daily_Forecast[Date] > MAXX(ALL(Daily_Forecast[Date]), Daily_Forecast[Date]) - 30,
+			    "Hold-out",
+			    "History"
+			)
+		lineageTag: f72e846c-54ed-5d3c-981a-9ff35f55f665
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Daily_Forecast = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    SUMMARIZE(
+				        sales,
+				        sales[Date]
+				    ),
+				    "Actual_Units",
+				    CALCULATE(SUM(sales[Units]))
+				)
+

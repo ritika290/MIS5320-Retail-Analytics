@@ -1,0 +1,18 @@
+/// Folder that holds the CSV files. End the path with a backslash.
+expression DataFolder = "C:\Users\Public\Documents\MIS5320\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ec06523a-5adf-58b3-957c-60a71de00133
+
+	annotation PBI_ResultType = Text
+
+expression data_dictionary =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "data_dictionary.csv"),[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Table", type text}, {"Field", type text}, {"Description", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: f0c9039e-6536-558e-9918-be47de1ae643
+
+	annotation PBI_ResultType = Table
+
